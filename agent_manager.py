@@ -96,33 +96,48 @@ class AgentManager:
                 return False
         return False
     
-    def route_query(self, query: str, agent_name: Optional[str] = None) -> Tuple[str, str]:
+    def route_query(self, query: str, agent_name: Optional[str] = None) -> Tuple[str, str, str]:
         """
         Route a query to the appropriate agent.
-        Returns (agent_name, response)
+        Returns (agent_name, response, processing_method)
         """
         if agent_name and agent_name in self.agents:
             # Use specified agent
             agent = self.agents[agent_name]
-            response = agent.process_query(query, self.chat_history)
+            response, method = self._process_with_agent(agent, query)
             self._add_to_chat_history(query, response)
-            return agent_name, response
+            return agent_name, response, method
         
         # Auto-route based on query content
         best_agent = self._select_best_agent(query)
         if best_agent:
-            response = best_agent.process_query(query, self.chat_history)
+            response, method = self._process_with_agent(best_agent, query)
             self._add_to_chat_history(query, response)
-            return best_agent.config.name, response
+            return best_agent.config.name, response, method
         
         # Fallback to general agent if available
         if "general" in self.agents:
             agent = self.agents["general"]
-            response = agent.process_query(query, self.chat_history)
+            response, method = self._process_with_agent(agent, query)
             self._add_to_chat_history(query, response)
-            return "general", response
+            return "general", response, method
         
-        return "none", "No suitable agent found to handle your query."
+        return "none", "No suitable agent found to handle your query.", "none"
+    
+    def _process_with_agent(self, agent: Agent, query: str) -> Tuple[str, str]:
+        """Process a query with a specific agent and return response and method."""
+        # Use the agent's enhanced process_query method
+        response, processing_method = agent.process_query(query, self.chat_history)
+        
+        # Log the processing method
+        if processing_method == "direct_llm":
+            print(f"🤖 {agent.config.name}: Processing generic question directly with LLM")
+        elif processing_method == "tools_and_databases":
+            print(f"🤖 {agent.config.name}: Using tools and vector databases")
+        else:
+            print(f"🤖 {agent.config.name}: Processing with method: {processing_method}")
+        
+        return response, processing_method
     
     def _select_best_agent(self, query: str) -> Optional[Agent]:
         """Select the best agent for a given query based on content analysis."""
@@ -165,6 +180,28 @@ class AgentManager:
     def clear_chat_history(self):
         """Clear the chat history."""
         self.chat_history.clear()
+    
+    def clear_all_memory(self):
+        """Clear both global chat history and individual agent memories."""
+        self.chat_history.clear()
+        for agent in self.agents.values():
+            agent.clear_memory()
+        print("🗑️ All conversation memory cleared")
+    
+    def get_memory_status(self) -> Dict[str, Any]:
+        """Get memory status for all agents and the system."""
+        memory_status = {
+            "global_chat_history": len(self.chat_history),
+            "agents": {}
+        }
+        
+        for name, agent in self.agents.items():
+            memory_status["agents"][name] = {
+                "memory_length": len(agent.conversation_memory),
+                "memory_summary": agent.get_memory_summary()
+            }
+        
+        return memory_status
     
     def add_documents_to_db(self, db_name: str, documents: List[Any]) -> bool:
         """Add documents to a specific vector database."""

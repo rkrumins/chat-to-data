@@ -13,3 +13,4 @@ numpy==1.24.3
 tiktoken==0.5.2
 google-cloud-aiplatform==1.38.1
 google-generativeai==0.3.2
+chainlit==1.0.0

@@ -28,12 +28,16 @@ def print_help():
     print("  add-agent <name>        - Add a new agent")
     print("  remove-agent <name>     - Remove an agent")
     print("  clear                   - Clear chat history")
+    print("  clear-all               - Clear all memory (chat + agent memories)")
+    print("  memory                  - Show memory status")
     print("  quit/exit               - Exit the application")
     print("\nExamples:")
     print("  chat                    - Start chat with auto-routing")
     print("  chat research           - Start chat with research agent")
     print("  search 'machine learning'")
     print("  add-doc general_kb 'This is a sample document'")
+    print("\n💡 Generic questions (like 'Hello' or 'What is AI?') are answered directly by the LLM.")
+    print("   Complex queries automatically use tools and vector databases.")
 
 def check_api_keys():
     """Check for required API keys and provide guidance."""
@@ -73,6 +77,8 @@ def chat_loop(agent_manager: AgentManager, agent_name: Optional[str] = None):
     """Main chat loop."""
     print(f"\n💬 Starting chat session{' with ' + agent_name if agent_name else ''}")
     print("Type 'quit' to exit chat, 'help' for commands")
+    print("\n💡 Generic questions are answered directly by the LLM.")
+    print("   Complex queries automatically use tools and vector databases.")
     
     while True:
         try:
@@ -87,6 +93,13 @@ def chat_loop(agent_manager: AgentManager, agent_name: Optional[str] = None):
             elif user_input.lower() == 'clear':
                 agent_manager.clear_chat_history()
                 print("🗑️ Chat history cleared")
+                continue
+            elif user_input.lower() == 'memory':
+                memory_status = agent_manager.get_memory_status()
+                print(f"🧠 Memory Status:")
+                print(f"  Global Chat History: {memory_status['global_chat_history']} messages")
+                for agent_name, agent_memory in memory_status['agents'].items():
+                    print(f"  {agent_name}: {agent_memory['memory_summary']}")
                 continue
             elif user_input.lower() == 'status':
                 status = agent_manager.get_system_status()
@@ -108,9 +121,13 @@ def chat_loop(agent_manager: AgentManager, agent_name: Optional[str] = None):
             
             # Process the query
             print("🤔 Processing...")
-            selected_agent, response = agent_manager.route_query(user_input, agent_name)
+            selected_agent, response, processing_method = agent_manager.route_query(user_input, agent_name)
             
-            print(f"\n🤖 {selected_agent}: {response}")
+            # Show processing method indicator
+            if processing_method == "direct_llm":
+                print(f"\n🤖 {selected_agent} (Direct LLM): {response}")
+            else:
+                print(f"\n🤖 {selected_agent} (Tools + Vector DBs): {response}")
             
         except KeyboardInterrupt:
             print("\n\n👋 Chat session interrupted")
@@ -213,6 +230,14 @@ def main():
                 elif command == 'clear':
                     agent_manager.clear_chat_history()
                     print("🗑️ Chat history cleared")
+                elif command == 'clear-all':
+                    agent_manager.clear_all_memory()
+                elif command == 'memory':
+                    memory_status = agent_manager.get_memory_status()
+                    print(f"🧠 Memory Status:")
+                    print(f"  Global Chat History: {memory_status['global_chat_history']} messages")
+                    for agent_name, agent_memory in memory_status['agents'].items():
+                        print(f"  {agent_name}: {agent_memory['memory_summary']}")
                 else:
                     print("❌ Unknown command. Type 'help' for available commands.")
                     

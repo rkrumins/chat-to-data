@@ -27,15 +27,62 @@ def example_basic_usage():
     agents = agent_manager.list_agents()
     print("\nAvailable agents:")
     for agent in agents:
-        print(f"  - {agent['name']} ({agent['id']})")
+        print(f"  - {agent['name']} ({agent['id']}): {agent['description']}")
     
     # Process a query with auto-routing
     query = "What is machine learning?"
     print(f"\n🔍 Query: {query}")
     
-    agent_name, response = agent_manager.route_query(query)
+    agent_name, response, processing_method = agent_manager.route_query(query)
     print(f"🤖 Selected Agent: {agent_name}")
+    print(f"📋 Processing Method: {processing_method}")
     print(f"💬 Response: {response}")
+    
+    return agent_manager
+
+def example_generic_vs_complex_queries():
+    """Example showing the difference between generic and complex queries."""
+    print("\n\n🔍 Generic vs Complex Queries Example")
+    print("=" * 50)
+    
+    config = load_config()
+    agent_manager = AgentManager(config)
+    
+    # Example 1: Generic question (should use direct LLM)
+    generic_query = "Hello, how are you?"
+    print(f"👤 Generic Query: {generic_query}")
+    
+    agent_name, response, processing_method = agent_manager.route_query(generic_query)
+    print(f"🤖 Agent: {agent_name}")
+    print(f"📋 Method: {processing_method}")
+    print(f"💬 Response: {response[:100]}...")
+    
+    # Example 2: Complex query (should use tools and vector DBs)
+    complex_query = "Search for information about artificial intelligence in your databases"
+    print(f"\n👤 Complex Query: {complex_query}")
+    
+    agent_name, response, processing_method = agent_manager.route_query(complex_query)
+    print(f"🤖 Agent: {agent_name}")
+    print(f"📋 Method: {processing_method}")
+    print(f"💬 Response: {response[:100]}...")
+    
+    # Example 3: Simple factual question (should use direct LLM)
+    factual_query = "What is the capital of France?"
+    print(f"\n👤 Factual Query: {factual_query}")
+    
+    agent_name, response, processing_method = agent_manager.route_query(factual_query)
+    print(f"🤖 Agent: {agent_name}")
+    print(f"📋 Method: {processing_method}")
+    print(f"💬 Response: {response[:100]}...")
+    
+    # Example 4: Database-specific query (should use tools)
+    db_query = "What documents do you have about machine learning?"
+    print(f"\n👤 Database Query: {db_query}")
+    
+    agent_name, response, processing_method = agent_manager.route_query(db_query)
+    print(f"🤖 Agent: {agent_name}")
+    print(f"📋 Method: {processing_method}")
+    print(f"💬 Response: {response[:100]}...")
     
     return agent_manager
 
@@ -51,17 +98,19 @@ def example_agent_specific_queries():
     research_query = "What are the latest developments in quantum computing?"
     print(f"🔍 Research Query: {research_query}")
     
-    agent_name, response = agent_manager.route_query(research_query, "research")
+    agent_name, response, processing_method = agent_manager.route_query(research_query, "research")
     print(f"🤖 Agent: {agent_name}")
-    print(f"💬 Response: {response}")
+    print(f"📋 Method: {processing_method}")
+    print(f"💬 Response: {response[:100]}...")
     
     # Query the technical agent specifically
     tech_query = "How do I implement a REST API?"
     print(f"\n🔍 Technical Query: {tech_query}")
     
-    agent_name, response = agent_manager.route_query(tech_query, "technical")
+    agent_name, response, processing_method = agent_manager.route_query(tech_query, "technical")
     print(f"🤖 Agent: {agent_name}")
-    print(f"💬 Response: {response}")
+    print(f"📋 Method: {processing_method}")
+    print(f"💬 Response: {response[:100]}...")
     
     return agent_manager
 
@@ -123,13 +172,23 @@ def example_custom_agent():
     print(f"Finance agent added: {success}")
     
     if success:
-        # Test the custom agent
-        finance_query = "What are the key factors to consider when investing in stocks?"
-        print(f"\n🔍 Finance Query: {finance_query}")
+        # Test the custom agent with a generic question
+        finance_query = "What is compound interest?"
+        print(f"\n🔍 Finance Query (Generic): {finance_query}")
         
-        agent_name, response = agent_manager.route_query(finance_query, "finance")
+        agent_name, response, processing_method = agent_manager.route_query(finance_query, "finance")
         print(f"🤖 Agent: {agent_name}")
-        print(f"💬 Response: {response}")
+        print(f"📋 Method: {processing_method}")
+        print(f"💬 Response: {response[:100]}...")
+        
+        # Test with a database-specific query
+        finance_db_query = "What financial documents do you have about investments?"
+        print(f"\n🔍 Finance Query (Database): {finance_db_query}")
+        
+        agent_name, response, processing_method = agent_manager.route_query(finance_db_query, "finance")
+        print(f"🤖 Agent: {agent_name}")
+        print(f"📋 Method: {processing_method}")
+        print(f"💬 Response: {response[:100]}...")
     
     return agent_manager
 
@@ -190,18 +249,19 @@ def example_chat_history():
     config = load_config()
     agent_manager = AgentManager(config)
     
-    # Simulate a conversation
+    # Simulate a conversation with mixed query types
     queries = [
         "Hello, how are you?",
         "What can you help me with?",
-        "Tell me about artificial intelligence"
+        "Tell me about artificial intelligence",
+        "Search for documents about machine learning"
     ]
     
-    print("Simulating a conversation...")
+    print("Simulating a conversation with mixed query types...")
     for i, query in enumerate(queries, 1):
         print(f"\n👤 Query {i}: {query}")
-        agent_name, response = agent_manager.route_query(query)
-        print(f"🤖 {agent_name}: {response[:100]}...")
+        agent_name, response, processing_method = agent_manager.route_query(query)
+        print(f"🤖 {agent_name} ({processing_method}): {response[:100]}...")
     
     # Show chat history
     print(f"\n📜 Chat History ({len(agent_manager.get_chat_history())} messages):")
@@ -236,13 +296,21 @@ def main():
         
         # Run examples
         agent_manager = example_basic_usage()
+        example_generic_vs_complex_queries()
         example_agent_specific_queries()
         example_vector_database_operations()
         example_custom_agent()
         example_embedding_providers()
         example_chat_history()
         
+        print("\n💡 For more advanced examples, run:")
+        print("   python examples/mixed_conversation_example.py")
+        
         print("\n✅ All examples completed successfully!")
+        print("\n💡 Key Insights:")
+        print("   - Generic questions are answered directly by the LLM (faster)")
+        print("   - Complex queries use tools and vector databases (more comprehensive)")
+        print("   - The system automatically chooses the best approach")
         
     except Exception as e:
         print(f"❌ Error running examples: {e}")
