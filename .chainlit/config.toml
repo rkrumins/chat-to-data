@@ -1,0 +1,156 @@
+[project]
+# Project name
+name = "Agentic AI System"
+
+# Project description
+description = "An intelligent AI system with multiple agents, vector databases, and tools"
+
+# Project icon (emoji or URL)
+icon = "🤖"
+
+# Enable/disable features
+enable_telemetry = false
+
+[UI]
+# Custom CSS for styling
+custom_css = """
+.chat-message {
+    border-radius: 12px;
+    margin: 8px 0;
+    padding: 12px 16px;
+}
+
+.chat-message.user {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+}
+
+.chat-message.assistant {
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    color: white;
+}
+
+.chat-message.system {
+    background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+    color: white;
+}
+
+.processing-indicator {
+    background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+    border-radius: 8px;
+    padding: 8px 12px;
+    margin: 8px 0;
+    font-style: italic;
+}
+
+.memory-status {
+    background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+    border-radius: 8px;
+    padding: 12px;
+    margin: 12px 0;
+    border-left: 4px solid #ff6b6b;
+}
+"""
+
+# Custom JavaScript for enhanced functionality
+custom_js = """
+// Add custom functionality
+document.addEventListener('DOMContentLoaded', function() {
+    // Add smooth scrolling
+    const chatContainer = document.querySelector('.chat-container');
+    if (chatContainer) {
+        chatContainer.style.scrollBehavior = 'smooth';
+    }
+    
+    // Add typing indicator
+    const input = document.querySelector('input[type="text"]');
+    if (input) {
+        input.addEventListener('input', function() {
+            // Add typing indicator logic here
+        });
+    }
+});
+"""
+
+# Theme customization
+theme = "light"
+
+# Color scheme
+primary_color = "#667eea"
+secondary_color = "#764ba2"
+accent_color = "#f093fb"
+
+# Layout settings
+sidebar_width = 300
+chat_width = 800
+
+# Message styling
+message_spacing = 16
+message_border_radius = 12
+message_shadow = "0 4px 6px rgba(0, 0, 0, 0.1)"
+
+# Typography
+font_family = "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
+font_size_base = 16
+font_size_small = 14
+font_size_large = 18
+
+# Responsive design
+mobile_breakpoint = 768
+tablet_breakpoint = 1024
+
+[features]
+# Enable/disable specific features
+show_upload_button = false
+show_clear_button = true
+show_restart_button = true
+show_export_button = true
+show_share_button = false
+show_feedback_button = true
+show_chain_of_thought = true
+
+# Chat settings
+max_message_length = 10000
+enable_markdown = true
+enable_code_highlighting = true
+enable_latex = false
+
+# Memory settings
+enable_chat_history = true
+max_chat_history = 100
+enable_session_persistence = true
+
+# Performance settings
+enable_streaming = true
+enable_caching = true
+cache_ttl = 3600
+
+[security]
+# Authentication settings
+enable_auth = false
+allowed_emails = []
+allowed_domains = []
+
+# Rate limiting
+rate_limit_enabled = true
+rate_limit_requests = 100
+rate_limit_window = 3600
+
+# Content filtering
+enable_content_filtering = false
+blocked_words = []
+blocked_patterns = []
+
+[monitoring]
+# Logging settings
+log_level = "INFO"
+log_file = "chainlit.log"
+enable_request_logging = true
+
+# Metrics collection
+enable_metrics = false
+metrics_endpoint = ""
+
+# Error reporting
+enable_error_reporting = false
+error_reporting_endpoint = ""
